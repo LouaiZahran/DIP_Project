@@ -6,3 +6,5 @@ Pillow
 matplotlib
 scipy
 tqdm
+einops
+timm==1.0.15

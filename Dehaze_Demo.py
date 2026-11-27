@@ -1,7 +1,7 @@
 import cv2
 import numpy as np
-import pandas as pd
 import torch
+from pathlib import Path
 from dam.utils import Tensor2PIL, PIL2Tensor, cv2_to_pil, pil_to_cv2, vis_saliency, vis_saliency_kde, grad_abs_norm, prepare_images, make_pil_grid
 from dam.core import  attribution_objective, Path_gradient, attr_grad, cloud_sim_path, attr_grad_test
 from dam.core import saliency_map_PG as saliency_map
@@ -56,5 +56,6 @@ if __name__ == '__main__':
     #     blend_abs_and_input,
          Tensor2PIL(torch.clamp(torch.from_numpy(result), min=0., max=1.))]
     )
+    Path(save_path).parent.mkdir(parents=True, exist_ok=True)
     pil.save(save_path)
 

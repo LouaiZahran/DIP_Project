@@ -278,15 +278,21 @@ class SwinDecoder(nn.Module):
         self.up_x2 = PatchExpand(2 * in_resolution, in_dim // 2, dim_scale=4)
         self.output = nn.Conv2d(in_dim // 8, 3, 1, bias=False)
 
-    def forward(self, x, fm_list, n_regions):
+    def forward(self, x, fm_list, n_regions, patch_batch_size=None):
         x = rearrange(x, "N C (HP HC) (WP WC)-> (N HP WP) (HC WC) C", HP=n_regions, WP=n_regions)
         fm_list = [rearrange(i, "N C (HP HC) (WP WC)-> (N HP WP) (HC WC) C",
                              HP=n_regions, WP=n_regions) for i in fm_list]
-        for i in range(self.num_layers):
-            x = self.layers_up[i](torch.cat([x, fm_list[self.num_layers - 1 - i]], dim=-1))
-        x = self.up_x2(x)
-        x = rearrange(x, "n (HC WC) C -> n C HC WC", HC=256, WC=256)
-        x = self.output(x)
+        outputs = []
+        batch_size = patch_batch_size or x.shape[0]
+        for start in range(0, x.shape[0], batch_size):
+            patches = slice(start, start + batch_size)
+            batch = x[patches]
+            for layer, features in zip(self.layers_up, reversed(fm_list)):
+                batch = layer(torch.cat([batch, features[patches]], dim=-1))
+            batch = self.up_x2(batch)
+            batch = rearrange(batch, "n (HC WC) C -> n C HC WC", HC=256, WC=256)
+            outputs.append(self.output(batch))
+        x = torch.cat(outputs, dim=0)
         x = rearrange(x, "(N HP WP) C HC WC -> N C (HP HC) (WP WC)", HP=n_regions, WP=n_regions)
         return x
 
@@ -300,12 +306,14 @@ class xT(AbstractModel):
             crop_size: int = 256,
             backbone_name: str = "swinv2_tiny_window16_256_timm",
             mlp_ratio: int = 4,
+            patch_batch_size: int | None = None,
     ):
         self.channels_last = channels_last
         self.crop_size = crop_size
         self.filters = [f["num_chs"] for f in backbone.feature_info]
         self.mlp_ratio = mlp_ratio
         self.xl_config = xl_config
+        self.patch_batch_size = patch_batch_size
 
         super().__init__()
 
@@ -334,7 +342,11 @@ class xT(AbstractModel):
         if n_regions > 1:
             x = self.nested_tokenization(x)
 
-            enc_results = self.encoder(x)
+            if self.patch_batch_size is None:
+                enc_results = self.encoder(x)
+            else:
+                batches = [self.encoder(batch) for batch in x.split(self.patch_batch_size)]
+                enc_results = [torch.cat(stage, dim=0) for stage in zip(*batches)]
 
             # Undo the nested tokenization for each region
             enc_results = list(
@@ -352,7 +364,7 @@ class xT(AbstractModel):
             enc_results = self.encoder(x)
 
         output = self.bottleneck(enc_results)
-        output = self.decoder(output, enc_results, n_regions)
+        output = self.decoder(output, enc_results, n_regions, self.patch_batch_size)
 
         output += x_skip
         return output
