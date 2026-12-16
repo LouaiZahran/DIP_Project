@@ -12,7 +12,7 @@ from torch.distributed.algorithms._checkpoint.checkpoint_wrapper import checkpoi
 REVISION = "a15fad4371ffe796e67f1c23195840298de0fd8d"
 
 
-def build_model(training):
+def build_model(training, activation_checkpointing=True):
     root = Path(tempfile.mkdtemp(prefix="xl-source-"))
     subprocess.run(["git", "init", "-q", str(root)], check=True)
     subprocess.run(["git", "fetch", "-q", "--depth=1",
@@ -29,11 +29,12 @@ def build_model(training):
     model = DehazeXL()
     if training:
         model.batch_size = model.decoder.batch_size = 4
-        # Each replica must checkpoint its own submodule on its own GPU.
-        model.encoder = checkpoint_wrapper(model.encoder)
-        model.bottleneck = checkpoint_wrapper(model.bottleneck)
-        for index, layer in enumerate(model.decoder.layers_up):
-            model.decoder.layers_up[index] = checkpoint_wrapper(layer)
+        if activation_checkpointing:
+            # Each replica must checkpoint its own submodule on its own GPU.
+            model.encoder = checkpoint_wrapper(model.encoder)
+            model.bottleneck = checkpoint_wrapper(model.bottleneck)
+            for index, layer in enumerate(model.decoder.layers_up):
+                model.decoder.layers_up[index] = checkpoint_wrapper(layer)
     return model
 
 
