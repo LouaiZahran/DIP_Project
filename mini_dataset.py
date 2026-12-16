@@ -69,11 +69,15 @@ def stage_pairs(root: Path, limit: int, seed: int) -> list[tuple[str, str]]:
             if path.parent.name == "clear" and path.suffix == ".png"
             and all(path.parent.parent / folder / path.name in members for folder in folders)
         )
-        if not 1 <= limit <= len(scenes):
-            raise ValueError(f"Mini subset must contain between 1 and {len(scenes)} distinct scenes")
+        if not 1 <= limit <= len(scenes) * len(folders):
+            raise ValueError(f"Mini subset must contain between 1 and {len(scenes) * len(folders)} pairs")
+        scene_order = Random(seed).sample(scenes, min(limit, len(scenes)))
         pairs = []
-        for index, clear in enumerate(Random(seed).sample(scenes, limit)):
-            hazy = clear.parent.parent / folders[index % len(folders)] / clear.name
+        for index in range(limit):
+            reuse, scene = divmod(index, len(scene_order))
+            clear = scene_order[scene]
+            haze_level = folders[(scene + reuse) % len(folders)]
+            hazy = clear.parent.parent / haze_level / clear.name
             for member in (hazy, clear):
                 destination = root / member
                 if not destination.exists():
@@ -82,7 +86,7 @@ def stage_pairs(root: Path, limit: int, seed: int) -> list[tuple[str, str]]:
                         temporary = Path(output.name)
                         try:
                             with archive.open(str(member)) as source:
-                                shutil.copyfileobj(source, output, length=16 * 1024 * 1024)
+                                shutil.copyfileobj(source, output, length=64 * 1024 * 1024)
                             output.close()
                             os.replace(temporary, destination)
                         finally:
