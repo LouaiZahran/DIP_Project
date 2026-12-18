@@ -1,0 +1,41 @@
+{"event": "start", "elapsed": 0.0, "free": 2698316722176, "devices": 2}
+{"event": "backbone", "elapsed": 24.1, "epoch": 20}
+{"event": "cache", "elapsed": 36.6, "split": "train", "batch": 0}
+{"event": "cache", "elapsed": 400.4, "split": "train", "batch": 200}
+{"event": "cache", "elapsed": 636.7, "split": "train", "batch": 400}
+{"event": "cache", "elapsed": 876.8, "split": "train", "batch": 600}
+{"event": "cache", "elapsed": 1148.0, "split": "train", "batch": 800}
+{"event": "cache", "elapsed": 1367.8, "split": "validation", "batch": 0}
+{"event": "cache", "elapsed": 1511.4, "split": "test", "batch": 0}
+{"event": "reference", "elapsed": 1775.6, "epoch": 20, "validation": {"psnr": 29.883363228291273, "ssim": 0.9822688805870712, "band": 0.030569705566449556, "jump": 0.018806798420882842, "scenes": [28.169235415756702, 31.597491040825844], "levels": [31.209872603416443, 29.52982446551323, 29.088383242487907, 29.705372601747513]}, "test": {"psnr": 30.742518462240696, "ssim": 0.9760141405276954, "band": 0.029659135094031324, "jump": 0.018157496541789442, "scenes": [32.83392894268036, 30.63305440545082, 28.760572038590908], "levels": [31.784060537815094, 30.61753688255946, 28.473301619291306, 32.09517480929693]}}
+{"event": "validation", "elapsed": 2316.4, "run": "haze-22-full", "epoch": 1, "updates": 960, "psnr": 28.422612223774195, "best": 28.422612223774195}
+{"event": "validation", "elapsed": 2316.4, "run": "control-22-full", "epoch": 1, "updates": 960, "psnr": 28.53591338172555, "best": 28.53591338172555}
+{"event": "validation", "elapsed": 2776.4, "run": "control-22-full", "epoch": 2, "updates": 960, "psnr": 28.5589712113142, "best": 28.5589712113142}
+{"event": "validation", "elapsed": 2776.4, "run": "haze-22-full", "epoch": 2, "updates": 960, "psnr": 28.594178419560194, "best": 28.594178419560194}
+{"event": "validation", "elapsed": 3473.3, "run": "haze-22-full", "epoch": 3, "updates": 960, "psnr": 28.38634593784809, "best": 28.594178419560194}
+{"event": "validation", "elapsed": 3473.3, "run": "control-22-full", "epoch": 3, "updates": 960, "psnr": 28.394059978425503, "best": 28.5589712113142}
+{"event": "validation", "elapsed": 4144.8, "run": "control-22-full", "epoch": 4, "updates": 960, "psnr": 28.39067965000868, "best": 28.5589712113142}
+{"event": "validation", "elapsed": 4144.8, "run": "haze-22-full", "epoch": 4, "updates": 960, "psnr": 28.2646964751184, "best": 28.594178419560194}
+{"event": "validation", "elapsed": 4783.3, "run": "control-22-full", "epoch": 5, "updates": 960, "psnr": 28.446640267968178, "best": 28.5589712113142}
+{"event": "validation", "elapsed": 4783.3, "run": "haze-22-full", "epoch": 5, "updates": 960, "psnr": 28.209237441420555, "best": 28.594178419560194}
+{"event": "validation", "elapsed": 5474.1, "run": "haze-22-full", "epoch": 6, "updates": 960, "psnr": 28.22364702448249, "best": 28.594178419560194}
+{"event": "validation", "elapsed": 5474.2, "run": "control-22-full", "epoch": 6, "updates": 960, "psnr": 28.563939105719328, "best": 28.563939105719328}
+{"event": "validation", "elapsed": 6164.7, "run": "haze-22-full", "epoch": 7, "updates": 960, "psnr": 28.643484488129616, "best": 28.643484488129616}
+{"event": "validation", "elapsed": 6164.7, "run": "control-22-full", "epoch": 7, "updates": 960, "psnr": 28.81188990175724, "best": 28.81188990175724}
+{"event": "test", "elapsed": 6220.4, "epoch": 20, "run": "control-22-full", "selected": 7, "validation": 28.81188990175724, "test": {"psnr": 31.28641487658024, "ssim": 0.9770260620086143, "band": 0.026389505360990977, "jump": 0.018839518046055066, "scenes": [32.57237146049738, 31.71714986115694, 29.569723308086395], "levels": [32.00840895374616, 31.34638786315918, 29.52299917737643, 32.267863512039185]}, "disabled": null}
+{"event": "test", "elapsed": 6306.8, "epoch": 20, "run": "haze-22-full", "selected": 7, "validation": 28.643484488129616, "test": {"psnr": 31.348368423680466, "ssim": 0.9770058365538716, "band": 0.026155524013120157, "jump": 0.018948536826731772, "scenes": [32.629938796162605, 31.742549158632755, 29.672617316246033], "levels": [32.05484991272291, 31.284016052881878, 29.630671073993046, 32.42393665512403]}, "disabled": {"psnr": 31.347402684390545, "ssim": 0.9770045378245413, "band": 0.026161228967490995, "jump": 0.018948494250859465, "scenes": [32.62837207317352, 31.743199668824673, 29.67063631117344], "levels": [32.05628353357315, 31.282853255669277, 29.627603143453598, 32.42287080486616]}}
+{"event": "validation", "elapsed": 6947.4, "run": "auxiliary-22-full", "epoch": 1, "updates": 960, "psnr": 28.631513386964798, "best": 28.631513386964798}
+{"event": "validation", "elapsed": 6947.4, "run": "bias-22-full", "epoch": 1, "updates": 960, "psnr": 28.495656844228506, "best": 28.495656844228506}
+{"event": "validation", "elapsed": 7576.2, "run": "bias-22-full", "epoch": 2, "updates": 960, "psnr": 28.620206959545612, "best": 28.620206959545612}
+{"event": "validation", "elapsed": 7576.2, "run": "auxiliary-22-full", "epoch": 2, "updates": 960, "psnr": 28.443428579717875, "best": 28.631513386964798}
+{"event": "validation", "elapsed": 8269.1, "run": "auxiliary-22-full", "epoch": 3, "updates": 960, "psnr": 28.40301402285695, "best": 28.631513386964798}
+{"event": "validation", "elapsed": 8269.0, "run": "bias-22-full", "epoch": 3, "updates": 960, "psnr": 28.399288080632687, "best": 28.620206959545612}
+{"event": "validation", "elapsed": 8932.5, "run": "bias-22-full", "epoch": 4, "updates": 960, "psnr": 28.29074078425765, "best": 28.620206959545612}
+{"event": "validation", "elapsed": 8932.5, "run": "auxiliary-22-full", "epoch": 4, "updates": 960, "psnr": 28.298293955624104, "best": 28.631513386964798}
+{"event": "validation", "elapsed": 9601.1, "run": "bias-22-full", "epoch": 5, "updates": 960, "psnr": 28.14897906407714, "best": 28.620206959545612}
+{"event": "validation", "elapsed": 9601.1, "run": "auxiliary-22-full", "epoch": 5, "updates": 960, "psnr": 28.254924334585667, "best": 28.631513386964798}
+{"event": "validation", "elapsed": 10096.9, "run": "auxiliary-22-full", "epoch": 6, "updates": 696, "psnr": 28.26196575537324, "best": 28.631513386964798}
+{"event": "validation", "elapsed": 10096.9, "run": "bias-22-full", "epoch": 6, "updates": 696, "psnr": 28.088340990245342, "best": 28.620206959545612}
+{"event": "test", "elapsed": 10153.3, "epoch": 20, "run": "auxiliary-22-full", "selected": 1, "validation": 28.631513386964798, "test": {"psnr": 31.20877042909463, "ssim": 0.976748320662106, "band": 0.026688550199348054, "jump": 0.019007841554715316, "scenes": [32.49227272719145, 31.67162398993969, 29.46241457015276], "levels": [32.00377612312635, 31.32623799641927, 29.369388073682785, 32.135679523150124]}, "disabled": null}
+{"event": "test", "elapsed": 10241.1, "epoch": 20, "run": "bias-22-full", "selected": 2, "validation": 28.620206959545612, "test": {"psnr": 31.27851289262374, "ssim": 0.976884628025194, "band": 0.026417214211808943, "jump": 0.019096422557292197, "scenes": [32.56391743570566, 31.70266204327345, 29.568959198892117], "levels": [32.04500299692154, 31.379397988319397, 29.48697853088379, 32.20267205437025]}, "disabled": {"psnr": 31.27930549780528, "ssim": 0.9768868195048223, "band": 0.026415471586309042, "jump": 0.019095055146559996, "scenes": [32.56554773449898, 31.702617160975933, 29.569751597940922], "levels": [32.046293526887894, 31.379633883635204, 29.487938940525055, 32.20335564017296]}}
+{"event": "complete", "elapsed": 10241.2}

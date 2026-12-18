@@ -1,0 +1,20 @@
+{
+  "control": {
+    "median_ms": 2.1368640661239624,
+    "peak_mib": 101.89453125,
+    "parameters": 35975,
+    "device": "Tesla T4"
+  },
+  "haze": {
+    "median_ms": 2.212671995162964,
+    "peak_mib": 101.89453125,
+    "parameters": 35975,
+    "device": "Tesla T4"
+  },
+  "dual": {
+    "median_ms": 2.198431968688965,
+    "peak_mib": 103.20703125,
+    "parameters": 35975,
+    "device": "Tesla T4"
+  }
+}

@@ -21,7 +21,7 @@ data_image = (
 )
 training_image = (
     model_image.pip_install("tensorboard==2.19.0")
-    .add_local_python_source("mini_dataset", "mini_train_data", "modal_train_pilot")
+    .add_local_python_source("mini_dataset", "mini_train_data", "modal_train_pilot", "xl_trials")
 )
 RUN = "mini-1024-seed22"
 EPOCHS = 5
@@ -110,6 +110,8 @@ def evaluate(model, scenes, microbatch, writer, split, epoch):
     model.eval()
     sums = torch.zeros((len(scenes), 4, 2), dtype=torch.float64)
     counts = torch.zeros((len(scenes), 4), dtype=torch.int64)
+    from xl_trials import seam_errors
+    seam = torch.zeros(2, dtype=torch.float64)
     preview = None
     with torch.inference_mode():
         for batch in make_loader(scenes):
@@ -117,6 +119,7 @@ def evaluate(model, scenes, microbatch, writer, split, epoch):
             predictions = torch.cat([model(chunk) for chunk in hazy.split(microbatch)])
             if not predictions.isfinite().all():
                 raise FloatingPointError(f"Nonfinite {split} predictions")
+            seam += torch.stack(seam_errors(predictions.clamp(0, 1), clear)).double().sum(1).cpu()
             scores = psnr_ssim(predictions, clear).cpu().double()
             for score, scene, level in zip(scores, batch[2], batch[3], strict=True):
                 sums[scene, level] += score
@@ -130,6 +133,8 @@ def evaluate(model, scenes, microbatch, writer, split, epoch):
     average = scores.mean(dim=(0, 1))
     metrics = {
         "psnr": average[0].item(), "ssim": average[1].item(), "tiles": counts.sum().item(),
+        "seam_mae": seam[0].item() / counts.sum().item(),
+        "seam_gradient_mae": seam[1].item() / counts.sum().item(),
         "per_scene": {
             name: {"psnr": row[0].item(), "ssim": row[1].item()}
             for name, row in zip(scenes, scores.mean(1), strict=True)
@@ -154,6 +159,10 @@ def worker(
     variant: str, phase: str, microbatch: int = BATCH_SIZE,
     target_epoch: int = EPOCHS, minimum_completed_epoch: int = 0,
 ) -> dict:
+    return run_training(variant, phase, microbatch, target_epoch, minimum_completed_epoch)
+
+
+def run_training(variant, phase, microbatch, target_epoch, minimum_completed_epoch):
     import gc
     from itertools import islice
 
@@ -168,6 +177,9 @@ def worker(
     manifest = json.loads((TILE_ROOT / "manifest.json").read_text(encoding="utf-8"))
     scenes = manifest["scenes"]
     model, optimizer, loss_function, architecture = build_training_model(variant, LEARNING_RATE)
+    if phase == "trial":
+        from xl_trials import configure
+        model, optimizer, loss_function, architecture = configure(model, variant, LEARNING_RATE, architecture)
     if phase == "probe":
         model.train()
         for size in (4, 2, 1):
@@ -194,7 +206,7 @@ def worker(
             torch.cuda.empty_cache()
         raise RuntimeError(f"No workable microbatch for {variant}")
 
-    directory = Path("/runs") / RUN / variant
+    directory = Path("/runs") / (TRIAL_RUN if phase == "trial" else RUN) / variant
     directory.mkdir(parents=True, exist_ok=True)
     settings = {
         "model": variant, "architecture": architecture, "manifest": manifest,
@@ -296,6 +308,12 @@ def worker(
             "history": history, "best_epoch": best, "test": test, "checkpoint": checkpoint.name,
             "worker_seconds": perf_counter() - started,
         }
+        if phase == "trial" and variant == "boundary-loss":
+            baseline = Path("/runs") / RUN / "dehazexl-upstream" / "epoch-05.pth"
+            state = torch.load(baseline, map_location="cpu", weights_only=True)
+            model.load_state_dict(state["model"])
+            del state
+            report["baseline_test"], _ = evaluate(model, scenes["test"], microbatch, writer, "baseline", 5)
         (directory / f"report{suffix}.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
         writer.flush()
     training_volume.commit()
@@ -349,6 +367,8 @@ def coordinate(phase: str, variants: tuple[str, ...]) -> dict:
 
 @app.local_entrypoint()
 def main(phase: str = "all", model: str = "both"):
+    if phase == "ablations":
+        return ablations()
     if phase not in {"all", "prepare", "probe", "train"}:
         raise ValueError("phase must be all, prepare, probe, or train")
     variants = VARIANTS if model == "both" else (model,)
@@ -359,3 +379,33 @@ def main(phase: str = "all", model: str = "both"):
     destination.mkdir(parents=True, exist_ok=True)
     for name, report in reports.items():
         (destination / f"{name}.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+
+
+TRIAL_RUN = "mini-1024-seed22-ablation-v1"
+
+
+@app.function(
+    image=training_image, gpu="A100-80GB", cpu=2, memory=16384, max_containers=3,
+    timeout=6100, retries=0, volumes={"/cache": data_cache.with_mount_options(read_only=True),
+                                      "/runs": training_volume},
+)
+def trial(variant: str):
+    return run_training(variant, "trial", BATCH_SIZE, 5, 0)
+
+
+@app.function(image=data_image, timeout=7200, cpu=0.125, memory=256)
+def run_trials():
+    variants = ("haze-steering", "dual-scale", "boundary-loss")
+    calls = [(variant, trial.spawn(variant)) for variant in variants]
+    for variant, call in calls:
+        print(variant, call.object_id, flush=True)
+    return {variant: call.get() for variant, call in calls}
+
+
+def ablations():
+    reports = run_trials.remote()
+    destination = ROOT / "artifacts" / TRIAL_RUN
+    destination.mkdir(parents=True, exist_ok=True)
+    for variant, report in reports.items():
+        (destination / f"{variant}.json").write_text(json.dumps(report, indent=2))
+        print(variant, report["best_epoch"], report["test"], flush=True)

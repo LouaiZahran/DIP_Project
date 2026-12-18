@@ -2,6 +2,22 @@
 
 Run the public DehazeXL checkpoint from the Dehazing Attribution Map (DAM) release on paired images. This fork retains the DAM demo and adds a native-resolution 8KDehaze mini evaluation. [CVPR 2025 paper](https://arxiv.org/abs/2504.09621) · [DehazeXL source](https://github.com/CastleChen339/DehazeXL) · [DAM source](https://github.com/fengyanzi/DehazingAttributionMap)
 
+## Mini experiments
+
+The experiments use 15 training, two validation and three test scenes. Each scene has four haze levels. Compare each intervention with its own backbone because Modal and Kaggle trained separate checkpoints.
+
+- [Modal ablations](artifacts/mini-1024-seed22-ablation-v1/comparison.md) compare haze steering, dual-scale attention and boundary loss after five epochs.
+- [Kaggle results](artifacts/calibration-results/report.md) cover residual calibration and boundary-aware fusion. At epoch 20, four-grid fusion raised test PSNR from 30.743 to 31.145 dB and reduced gradient error on the original patch grid by 54.9%. It used 289 windows per scene versus 64 for the baseline.
+- [Calibration artifacts](artifacts/calibration-results) include raw metrics, latency measurements, TensorBoard events and 14 small calibration checkpoints. The [backbone training instructions](kaggle_mini/README.md) describe how to generate the separate DehazeXL weights.
+
+Regenerate the tables locally with `python compare_trials.py` (requires Modal) and `python kaggle_mini/summarize.py`. To rerun the experiments, use `modal run --detach --env main modal_train.py --phase ablations` with the prepared mini volume and epoch-5 reference checkpoint, or generate Kaggle notebooks with the commands below. The generator references the original private Kaggle runs. Set the owner and notebook sources to the corresponding runs in your workspace.
+
+```powershell
+python kaggle_mini/calibration_notebook.py --epoch 5 --seconds 14500
+python kaggle_mini/calibration_notebook.py --epoch 20 --seconds 10300
+python kaggle_mini/calibration_notebook.py --windows --epoch 20 --seconds 8490
+```
+
 ## Run the evaluation
 
 Run the commands below in PowerShell from the repository root. They use the authenticated `louai0nasr` profile and `main` environment.

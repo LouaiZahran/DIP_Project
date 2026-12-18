@@ -1,0 +1,68 @@
+{"event": "start", "elapsed": 0.0, "free": 2698316722176, "devices": 2}
+{"event": "backbone", "elapsed": 20.0, "epoch": 5}
+{"event": "cache", "elapsed": 34.7, "split": "train", "batch": 0}
+{"event": "cache", "elapsed": 421.6, "split": "train", "batch": 200}
+{"event": "cache", "elapsed": 649.1, "split": "train", "batch": 400}
+{"event": "cache", "elapsed": 886.3, "split": "train", "batch": 600}
+{"event": "cache", "elapsed": 1147.3, "split": "train", "batch": 800}
+{"event": "cache", "elapsed": 1353.7, "split": "validation", "batch": 0}
+{"event": "cache", "elapsed": 1488.8, "split": "test", "batch": 0}
+{"event": "reference", "elapsed": 1745.5, "epoch": 5, "validation": {"psnr": 29.927145894616842, "ssim": 0.9533176713157445, "band": 0.029765943483653245, "jump": 0.021153293428142206, "scenes": [30.565315142273903, 29.28897664695978], "levels": [31.56863509118557, 29.831140220165253, 29.402470618486404, 28.906337648630142]}, "test": {"psnr": 27.06480234613021, "ssim": 0.9408744521594296, "band": 0.044581219446627074, "jump": 0.019597262805594557, "scenes": [29.128090269863605, 27.03698482364416, 25.02933194488287], "levels": [28.23203968008359, 26.659082114696503, 25.24534077445666, 28.122746815284092]}}
+{"event": "validation", "elapsed": 1879.6, "run": "control-22-pilot", "epoch": 1, "updates": 256, "psnr": 30.02852863818407, "best": 30.02852863818407}
+{"event": "validation", "elapsed": 1887.0, "run": "haze-22-pilot", "epoch": 1, "updates": 256, "psnr": 30.052100036293268, "best": 30.052100036293268}
+{"event": "validation", "elapsed": 1983.4, "run": "control-22-pilot", "epoch": 2, "updates": 256, "psnr": 29.758766379207373, "best": 30.02852863818407}
+{"event": "validation", "elapsed": 1991.4, "run": "haze-22-pilot", "epoch": 2, "updates": 256, "psnr": 29.925912212580442, "best": 30.052100036293268}
+{"event": "validation", "elapsed": 2104.8, "run": "dual-22-pilot", "epoch": 1, "updates": 256, "psnr": 30.028530854731798, "best": 30.028530854731798}
+{"event": "validation", "elapsed": 2115.3, "run": "boundary-22-pilot", "epoch": 1, "updates": 256, "psnr": 30.0291869007051, "best": 30.0291869007051}
+{"event": "validation", "elapsed": 2242.4, "run": "dual-22-pilot", "epoch": 2, "updates": 256, "psnr": 29.758900701999664, "best": 30.028530854731798}
+{"event": "validation", "elapsed": 2249.1, "run": "boundary-22-pilot", "epoch": 2, "updates": 256, "psnr": 29.42528013139963, "best": 30.0291869007051}
+{"event": "screen", "elapsed": 2249.1, "epoch": 5, "ranking": {"control": 30.02852863818407, "haze": 30.052100036293268, "dual": 30.028530854731798, "boundary": 30.0291869007051}, "winner": "haze"}
+{"event": "validation", "elapsed": 2659.3, "run": "control-22-full", "epoch": 1, "updates": 960, "psnr": 29.650089904665947, "best": 29.650089904665947}
+{"event": "validation", "elapsed": 2663.8, "run": "haze-22-full", "epoch": 1, "updates": 960, "psnr": 29.556381709873676, "best": 29.556381709873676}
+{"event": "validation", "elapsed": 3120.9, "run": "control-22-full", "epoch": 2, "updates": 960, "psnr": 29.56872331723571, "best": 29.650089904665947}
+{"event": "validation", "elapsed": 3121.1, "run": "haze-22-full", "epoch": 2, "updates": 960, "psnr": 29.751362308859825, "best": 29.751362308859825}
+{"event": "validation", "elapsed": 3814.4, "run": "control-22-full", "epoch": 3, "updates": 960, "psnr": 29.21600767225027, "best": 29.650089904665947}
+{"event": "validation", "elapsed": 3815.0, "run": "haze-22-full", "epoch": 3, "updates": 960, "psnr": 30.159925375133753, "best": 30.159925375133753}
+{"event": "validation", "elapsed": 4401.3, "run": "control-22-full", "epoch": 4, "updates": 960, "psnr": 29.102022524923086, "best": 29.650089904665947}
+{"event": "validation", "elapsed": 4401.4, "run": "haze-22-full", "epoch": 4, "updates": 960, "psnr": 30.042024981230497, "best": 30.159925375133753}
+{"event": "validation", "elapsed": 4995.7, "run": "control-22-full", "epoch": 5, "updates": 960, "psnr": 28.838941764086485, "best": 29.650089904665947}
+{"event": "validation", "elapsed": 4995.8, "run": "haze-22-full", "epoch": 5, "updates": 960, "psnr": 30.34001312404871, "best": 30.34001312404871}
+{"event": "validation", "elapsed": 5531.5, "run": "control-22-full", "epoch": 6, "updates": 960, "psnr": 27.792642440646887, "best": 29.650089904665947}
+{"event": "validation", "elapsed": 5531.8, "run": "haze-22-full", "epoch": 6, "updates": 960, "psnr": 28.17869918420911, "best": 30.34001312404871}
+{"event": "validation", "elapsed": 6043.9, "run": "control-22-full", "epoch": 7, "updates": 960, "psnr": 29.001781318336725, "best": 29.650089904665947}
+{"event": "validation", "elapsed": 6044.3, "run": "haze-22-full", "epoch": 7, "updates": 960, "psnr": 28.665028642863035, "best": 30.34001312404871}
+{"event": "validation", "elapsed": 6603.2, "run": "haze-22-full", "epoch": 8, "updates": 960, "psnr": 29.51074831187725, "best": 30.34001312404871}
+{"event": "validation", "elapsed": 7168.6, "run": "haze-22-full", "epoch": 9, "updates": 960, "psnr": 28.024009861052036, "best": 30.34001312404871}
+{"event": "validation", "elapsed": 7739.6, "run": "haze-22-full", "epoch": 10, "updates": 960, "psnr": 27.737419065088034, "best": 30.34001312404871}
+{"event": "validation", "elapsed": 8295.9, "run": "haze-22-full", "epoch": 11, "updates": 960, "psnr": 28.419745434075594, "best": 30.34001312404871}
+{"event": "test", "elapsed": 8351.7, "epoch": 5, "run": "control-22-full", "selected": 1, "validation": 29.650089904665947, "test": {"psnr": 27.49640865623951, "ssim": 0.939886428338165, "band": 0.04126016481374487, "jump": 0.020958633340948534, "scenes": [29.433344788849354, 27.586631804704666, 25.46924937516451], "levels": [28.372462848822277, 27.122684677441914, 25.93766404191653, 28.552823056777317]}, "disabled": null}
+{"event": "test", "elapsed": 8444.1, "epoch": 5, "run": "haze-22-full", "selected": 5, "validation": 30.34001312404871, "test": {"psnr": 28.145957847436268, "ssim": 0.946189276718845, "band": 0.038972633693750446, "jump": 0.017330233873053658, "scenes": [30.42687277495861, 27.677877068519592, 26.333123698830605], "levels": [28.835096210241318, 27.974359045426052, 26.30368600289027, 29.47069013118744]}, "disabled": {"psnr": 28.16766908268134, "ssim": 0.9461472875749072, "band": 0.038858422605395994, "jump": 0.0174054466066688, "scenes": [30.437748089432716, 27.747976198792458, 26.31728295981884], "levels": [28.857926895221073, 27.99217414855957, 26.325101951758068, 29.49547333518664]}}
+{"event": "validation", "elapsed": 8940.0, "run": "control-23-full", "epoch": 1, "updates": 960, "psnr": 29.41651640087366, "best": 29.41651640087366}
+{"event": "validation", "elapsed": 8940.2, "run": "haze-23-full", "epoch": 1, "updates": 960, "psnr": 29.495199713855982, "best": 29.495199713855982}
+{"event": "validation", "elapsed": 9427.9, "run": "control-23-full", "epoch": 2, "updates": 960, "psnr": 30.38102411851287, "best": 30.38102411851287}
+{"event": "validation", "elapsed": 9428.5, "run": "haze-23-full", "epoch": 2, "updates": 960, "psnr": 30.340496864169836, "best": 30.340496864169836}
+{"event": "validation", "elapsed": 9942.2, "run": "control-23-full", "epoch": 3, "updates": 960, "psnr": 28.88311291113496, "best": 30.38102411851287}
+{"event": "validation", "elapsed": 9943.1, "run": "haze-23-full", "epoch": 3, "updates": 960, "psnr": 28.5311281979084, "best": 30.340496864169836}
+{"event": "validation", "elapsed": 10435.1, "run": "control-23-full", "epoch": 4, "updates": 960, "psnr": 28.571218386292458, "best": 30.38102411851287}
+{"event": "validation", "elapsed": 10435.6, "run": "haze-23-full", "epoch": 4, "updates": 960, "psnr": 27.733492698520422, "best": 30.340496864169836}
+{"event": "validation", "elapsed": 10950.2, "run": "control-23-full", "epoch": 5, "updates": 960, "psnr": 27.363347928971052, "best": 30.38102411851287}
+{"event": "validation", "elapsed": 10950.3, "run": "haze-23-full", "epoch": 5, "updates": 960, "psnr": 26.491302624344826, "best": 30.340496864169836}
+{"event": "validation", "elapsed": 11453.3, "run": "control-23-full", "epoch": 6, "updates": 960, "psnr": 27.25037332251668, "best": 30.38102411851287}
+{"event": "validation", "elapsed": 11454.0, "run": "haze-23-full", "epoch": 6, "updates": 960, "psnr": 27.07752150297165, "best": 30.340496864169836}
+{"event": "validation", "elapsed": 11964.6, "run": "control-23-full", "epoch": 7, "updates": 960, "psnr": 28.832912981510162, "best": 30.38102411851287}
+{"event": "validation", "elapsed": 11965.0, "run": "haze-23-full", "epoch": 7, "updates": 960, "psnr": 28.717960245907307, "best": 30.340496864169836}
+{"event": "validation", "elapsed": 12473.2, "run": "control-23-full", "epoch": 8, "updates": 960, "psnr": 29.335937559604645, "best": 30.38102411851287}
+{"event": "validation", "elapsed": 12473.7, "run": "haze-23-full", "epoch": 8, "updates": 960, "psnr": 28.792294945567846, "best": 30.340496864169836}
+{"event": "test", "elapsed": 12529.0, "epoch": 5, "run": "control-23-full", "selected": 2, "validation": 30.38102411851287, "test": {"psnr": 27.030585343639057, "ssim": 0.9407363617016623, "band": 0.04525191039526059, "jump": 0.019497203476324405, "scenes": [29.186816580593586, 26.622032433748245, 25.282907016575336], "levels": [27.943260729312897, 26.731857120990753, 25.050513515869778, 28.396710008382797]}, "disabled": null}
+{"event": "test", "elapsed": 12620.2, "epoch": 5, "run": "haze-23-full", "selected": 2, "validation": 30.340496864169836, "test": {"psnr": 27.434493015209835, "ssim": 0.9433070082062235, "band": 0.042705492805301525, "jump": 0.018458501052615855, "scenes": [29.561326518654823, 27.04714959859848, 25.695002928376198], "levels": [28.162261853615444, 27.209932784239452, 25.605582455794018, 28.760194967190426]}, "disabled": {"psnr": 27.48176548878352, "ssim": 0.9433648708897332, "band": 0.04235861853157985, "jump": 0.0185345590889483, "scenes": [29.600693710148335, 27.10545800626278, 25.73914474993944], "levels": [28.186791787544887, 27.256488253672916, 25.672199885050457, 28.811582028865814]}}
+{"event": "validation", "elapsed": 13113.5, "run": "control-24-full", "epoch": 1, "updates": 960, "psnr": 29.535564683377743, "best": 29.535564683377743}
+{"event": "validation", "elapsed": 13114.1, "run": "haze-24-full", "epoch": 1, "updates": 960, "psnr": 28.675447419285774, "best": 28.675447419285774}
+{"event": "validation", "elapsed": 13623.7, "run": "control-24-full", "epoch": 2, "updates": 960, "psnr": 29.498623926192522, "best": 29.535564683377743}
+{"event": "validation", "elapsed": 13624.0, "run": "haze-24-full", "epoch": 2, "updates": 960, "psnr": 29.553156178444624, "best": 29.553156178444624}
+{"event": "validation", "elapsed": 14135.7, "run": "control-24-full", "epoch": 3, "updates": 960, "psnr": 30.209498669952154, "best": 30.209498669952154}
+{"event": "validation", "elapsed": 14136.2, "run": "haze-24-full", "epoch": 3, "updates": 960, "psnr": 29.177579451352358, "best": 29.553156178444624}
+{"event": "validation", "elapsed": 14315.1, "run": "control-24-full", "epoch": 4, "updates": 344, "psnr": 29.554872047156096, "best": 30.209498669952154}
+{"event": "validation", "elapsed": 14316.2, "run": "haze-24-full", "epoch": 4, "updates": 344, "psnr": 27.924002517014742, "best": 29.553156178444624}
+{"event": "test", "elapsed": 14371.1, "epoch": 5, "run": "control-24-full", "selected": 3, "validation": 30.209498669952154, "test": {"psnr": 28.019066147506237, "ssim": 0.9416201543839028, "band": 0.038487569929202436, "jump": 0.020744788639300776, "scenes": [30.087787479162216, 27.617885947227478, 26.351525016129017], "levels": [28.568324079116184, 27.953671624263126, 26.371650596459705, 29.18261829018593]}, "disabled": null}
+{"event": "test", "elapsed": 14461.7, "epoch": 5, "run": "haze-24-full", "selected": 2, "validation": 29.553156178444624, "test": {"psnr": 28.243478529155254, "ssim": 0.9422516957856715, "band": 0.03729517711629645, "jump": 0.020478436372892855, "scenes": [30.25951114296913, 28.035069793462753, 26.43585465103388], "levels": [28.83815261721611, 28.131624797979992, 26.594577133655548, 29.409559567769367]}, "disabled": {"psnr": 28.286584672828514, "ssim": 0.9423126024970164, "band": 0.037007167074383084, "jump": 0.020510293655509788, "scenes": [30.285819612443447, 28.1101658269763, 26.4637685790658], "levels": [28.84312801559766, 28.179884682099026, 26.664412329594295, 29.458913664023083]}}
+{"event": "complete", "elapsed": 14461.7}
