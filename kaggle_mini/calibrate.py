@@ -50,7 +50,8 @@ class Calibrator(nn.Module):
             k, v = extend(k), extend(v)
         logits = q @ k.transpose(1, 2) / math.sqrt(32)
         if self.mode in ("haze", "bias") and not disable:
-            logits = logits + 3 * severity * (1 - severity.transpose(1, 2))
+            quality = (1 - severity) * getattr(self, 'reliability', 1.0)
+            logits = logits + 3 * severity * quality.transpose(1, 2)
         context = (logits.softmax(-1) @ v).transpose(1, 2).reshape(len(q), 32, 32, 32)
         context = F.interpolate(context, scale_factor=4, mode="bilinear", align_corners=False)
         params = self.out(torch.cat((features, context), dim=1))

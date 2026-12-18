@@ -2,6 +2,24 @@
 
 Run the public DehazeXL checkpoint from the Dehazing Attribution Map (DAM) release on paired images. This fork retains the DAM demo and adds a native-resolution 8KDehaze mini evaluation. [CVPR 2025 paper](https://arxiv.org/abs/2504.09621) · [DehazeXL source](https://github.com/CastleChen339/DehazeXL) · [DAM source](https://github.com/fengyanzi/DehazingAttributionMap)
 
+## Native-resolution results
+
+[10-page highlights](artifacts/native/presentation/Highlights.pdf) · [Full report with 22 visual comparisons](artifacts/native/presentation/DehazeXL.pdf) · [Per-image scores](artifacts/native/presentation/per-image.csv) · [Paired comparisons](artifacts/native/presentation/paired.csv)
+
+The same epoch-20 backbone trained on 15 aerial scenes was evaluated on all three datasets. The combined method blends two full-image predictions with grids offset by 128 pixels, then applies the haze calibrator. Metrics average RGB PSNR and SSIM over images.
+
+| Dataset | Pairs | DehazeXL | Combined | Example |
+|---|---:|---:|---:|---|
+| 8KDehaze-mini | 12 | 29.745 / 0.97683 | 31.149 / 0.97971 | [Solar panels](artifacts/native/mini-001.png) |
+| 4KID | 500 | 14.905 / 0.76818 | 15.206 / 0.77730 | [Street](artifacts/native/4kid-000.png) |
+| O-HAZE | 45 | 15.795 / 0.57168 | 15.877 / 0.59436 | [Dense haze](artifacts/native/ohaze-000.png) |
+
+![Aligned comparison of hazy input, ground truth and four restorations](artifacts/native/mini-001.png)
+
+Zoom centers highlight difficult vertical seams chosen by baseline gradient error. Boundary weighting reduced gradient error across both grids relative to equal blending on all 557 pairs. The 12 mini pairs share three scenes. The paired analysis uses filename groups to approximate video sequences on 4KID. On O-HAZE, only 22 of 45 images improved in PSNR.
+
+[Native evaluation](native_eval.py) uses [4KID](https://huggingface.co/datasets/AaronCIH/PIR_tar/tree/main/Dehaze) and [O-HAZE](https://www.kaggle.com/datasets/philiphofmann/o-haze) as transfer tests with seed 22. The [summary](artifacts/native/presentation/summary.json) includes the five-image O-HAZE subset. Separate crop studies cover [physical supervision](artifacts/native/physics.json) and [epoch-23 moving averages](artifacts/native/ema23.json).
+
 ## Mini experiments
 
 The experiments use 15 training, two validation and three test scenes. Each scene has four haze levels. Compare each intervention with its own backbone because Modal and Kaggle trained separate checkpoints.
