@@ -49,8 +49,15 @@ class Calibrator(nn.Module):
                 return torch.cat((x, F.avg_pool2d(grid, 2).flatten(2).transpose(1, 2)), 1)
             k, v = extend(k), extend(v)
         logits = q @ k.transpose(1, 2) / math.sqrt(32)
-        if self.mode in ("haze", "bias") and not disable:
+        if self.mode in ("haze", "bias", "physical", "texture", "shuffled") and not disable:
             quality = (1 - severity) * getattr(self, 'reliability', 1.0)
+            if self.mode in ("texture", "shuffled"):
+                contrast = F.avg_pool2d(std_a.mean(1, keepdim=True), 4).flatten(2).transpose(1, 2)
+                quality = quality * contrast / (contrast + 0.035)
+                if self.mode == "shuffled":
+                    # Fixed permutation keeps the distribution and breaks spatial correspondence.
+                    perm = torch.randperm(quality.size(1), generator=torch.Generator().manual_seed(22))
+                    quality = quality.index_select(1, perm.to(quality.device))
             logits = logits + 3 * severity * quality.transpose(1, 2)
         context = (logits.softmax(-1) @ v).transpose(1, 2).reshape(len(q), 32, 32, 32)
         context = F.interpolate(context, scale_factor=4, mode="bilinear", align_corners=False)
@@ -137,6 +144,16 @@ def fit(mode, device, data, folder, init, seed, limit, pilot):
             if mode in ("haze", "auxiliary"):
                 target = F.avg_pool2d((h-y).abs().mean(1, keepdim=True), 32).flatten(2).transpose(1, 2)
                 loss = loss + 0.01 * F.l1_loss(severity, (target/0.25).clamp_max(1))
+            if mode in ("physical", "texture", "shuffled"):
+                rgb = F.avg_pool2d(h, 8).flatten(2)
+                indices = rgb.amin(1).topk(16, 1).indices[:, None].expand(-1, 3, -1)
+                air = rgb.gather(2, indices).mean(2)[:, :, None, None]
+                def pool(t):
+                    return F.avg_pool2d(t.mean(1, keepdim=True), 32).flatten(2).transpose(1, 2)
+                energy = pool((y-air).square())
+                transmission = (pool((h-air)*(y-air))/(energy+1e-6)).clamp(0, 1)
+                confidence = energy/(energy+0.005)
+                loss = loss + 0.01*((severity-1+transmission).abs()*confidence).sum()/confidence.sum().clamp_min(1e-6)
             if mode == "boundary":
                 band, jump = seam_errors(pred, y)
                 loss = loss + 0.05 * (band+jump).mean()
@@ -170,12 +187,12 @@ def evaluate_selected(folder, tag, data, ids, epoch, val):
     net = Calibrator(state["mode"]).cuda().eval()
     net.load_state_dict(state["weights"])
     result = measure(net, data["test"], 0, ids, True)
-    ablated = measure(net, data["test"], 0, ids, True, True) if state["mode"] in ("haze","dual","bias") else None
+    ablated = measure(net, data["test"], 0, ids, True, True) if state["mode"] in ("haze","dual","bias","physical","texture","shuffled") else None
     log("test", epoch=epoch, run=tag, selected=state["epoch"], validation=val,
         test=result, disabled=ablated)
 
 
-def experiment(model, images, root, epoch, end):
+def experiment(model, images, root, epoch, end, physical=False):
     folder = Path(f"epoch-{epoch}")
     folder.mkdir(exist_ok=True)
     source, = Path("/kaggle/input").rglob(f"epoch-{epoch:03d}.pt")
@@ -192,6 +209,15 @@ def experiment(model, images, root, epoch, end):
             futures = [pool.submit(fit, mode, i, data, folder, init, seed, limit, pilot)
                        for i, mode in enumerate(modes)]
             return [f.result() for f in futures]
+        if physical:
+            for seed in (22, 23, 24):
+                for modes in (("physical", "control"), ("texture", "shuffled")):
+                    if time.monotonic() > end-700:
+                        return
+                    for val, tag in pair(modes, seed, end-300):
+                        if math.isfinite(val):
+                            evaluate_selected(folder, tag, data, ids, epoch, val)
+            return
         if epoch == 20:
             # Separate the effect of weak supervision from the attention bias.
             for modes in (("control", "haze"), ("auxiliary", "bias")):
@@ -221,6 +247,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--seconds", type=int, required=True)
     parser.add_argument("--epoch", type=int, required=True)
+    parser.add_argument("--physical", action="store_true")
     args = parser.parse_args()
     START = time.monotonic()
     torch.set_num_threads(2)
@@ -230,5 +257,5 @@ if __name__ == "__main__":
     log("start", free=shutil.disk_usage(root).free, devices=torch.cuda.device_count())
     images = preload(permutation(3840, 1, 0), root)
     model = nn.DataParallel(build_model(True, activation_checkpointing=False).cuda().eval(), [0, 1])
-    experiment(model, images, root, args.epoch, START + args.seconds)
+    experiment(model, images, root, args.epoch, START + args.seconds, args.physical)
     log("complete")

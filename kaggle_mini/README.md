@@ -26,3 +26,16 @@ kaggle kernels push -p artifacts/kaggle-mini-part2 --accelerator NvidiaTeslaT4 -
 ```
 
 Increment the part number and previous output reference for subsequent sessions. Continuation is manual.
+
+## Parallel experiments
+
+Run `python kaggle_mini/parallel_notebooks.py --check` from the repository root to build private CPU checks under `artifacts/parallel/check`. Omit `--check` for the corresponding dual-T4 jobs in `artifacts/parallel/run`. The generator expects the original Part 2 notebook in the specified owner's workspace. Each job runs independently and writes its own outputs.
+
+| Task | Inputs | Experiment |
+|---|---|---|
+| resume | Part 2 latest.pt | Resume Adam and RNG state, cosine decay from 3e-5 to 1e-6 through epoch 30, EMA 0.999. Each epoch exports the validation winner. The rolling checkpoint retains both weights. |
+| physics | Epoch 20 | Compare physical supervision with ordinary calibration, and texture reliability with shuffled spatial correspondence. Try seeds 22–24 within the session deadline. |
+| fusion | Epoch 20 | Reuse offset window predictions across uniform, Hann, Gaussian and patch-aware blending. Metrics follow the earlier mini window study. |
+| transfer | Epoch 20 and O-HAZE | Evaluate original and horizontal-flip ensemble predictions on 45 native-resolution pairs. |
+
+The CPU checks load the weights and validate task inputs or numerical operations. Full training and inference require a separate GPU run. The original account owns the private checkpoints. GPU jobs share its remaining allowance. A queued job may start later than other jobs.

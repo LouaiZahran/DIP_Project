@@ -1,5 +1,7 @@
 """Train the original mini experiment on Kaggle with bounded, resumable sessions."""
 import argparse
+import copy
+import math
 import json
 import os
 import random
@@ -91,6 +93,7 @@ def main():
     parser.add_argument("--epochs", type=int, default=50)
     parser.add_argument("--minutes", type=float, default=600)
     parser.add_argument("--max-updates", type=int, default=0)
+    parser.add_argument("--decay-until", type=int, help="Final epoch for cosine decay and EMA")
     args = parser.parse_args()
     if args.microbatch < 2 or args.microbatch % 2 or args.batch % args.microbatch:
         parser.error("Use an even two-GPU microbatch that divides the effective batch")
@@ -117,6 +120,7 @@ def main():
     epoch, seen, step = 1, 0, 0
     loss_sum, history = 0.0, []
     latest = args.output / "latest.pt"
+    ema = None
     if latest.exists():
         state = torch.load(latest, map_location="cpu", weights_only=True, mmap=True)
         if state["settings"] != settings:
@@ -127,7 +131,18 @@ def main():
         loss_sum, history = state["loss_sum"], state["history"]
         torch.set_rng_state(state["cpu_rng"])
         torch.cuda.set_rng_state_all(state["cuda_rng"])
+        if state.get("decay_until") and args.decay_until != state["decay_until"]:
+            raise ValueError("Resume with the saved cosine schedule")
+        if args.decay_until:
+            ema = copy.deepcopy(model).eval().requires_grad_(False)
+            decay_start = state.get("decay_start", step)
+            if "ema" in state:
+                ema.load_state_dict(state["ema"])
         del state
+    if args.decay_until:
+        if ema is None or not epoch <= args.decay_until <= args.epochs:
+            parser.error("Cosine decay requires a compatible checkpoint and target epoch")
+        decay_steps = args.decay_until * (3840 // args.batch) - decay_start
     writer = SummaryWriter(str(args.output / "tensorboard"), purge_step=step + 1, flush_secs=30)
     deadline = time.monotonic() + max(0, args.minutes - 30) * 60
     images = preload(permutation(3840, epoch, seen), Path("/kaggle/temp/mini-images"))
@@ -136,7 +151,9 @@ def main():
         nonlocal last_save
         writer.flush()
         tmp = args.output / "latest.tmp"
-        torch.save(dict(settings=settings, model=model.state_dict(), optimizer=optimizer.state_dict(),
+        schedule = {} if ema is None else dict(ema=ema.state_dict(), decay_start=decay_start,
+                                               decay_until=args.decay_until)
+        torch.save(dict(**schedule, settings=settings, model=model.state_dict(), optimizer=optimizer.state_dict(),
                         epoch=epoch, seen=seen, step=step, loss_sum=loss_sum, history=history,
                         cpu_rng=torch.get_rng_state(), cuda_rng=torch.cuda.get_rng_state_all()), tmp)
         os.replace(tmp, latest)
@@ -151,7 +168,7 @@ def main():
           f"dual-GPU microbatch {args.microbatch}, seen {seen}", flush=True)
     initial_step = step
     try:
-        while epoch <= args.epochs and time.monotonic() < deadline:
+        while epoch <= (args.decay_until or args.epochs) and time.monotonic() < deadline:
             model.train()
             start_epoch = time.monotonic()
             batches = loader(images, SCENES["train"], args.batch, epoch, seen)
@@ -166,7 +183,15 @@ def main():
                         raise FloatingPointError("Nonfinite loss")
                     loss.backward()
                     total += loss.item()
+                if ema is not None:
+                    fraction = (step - decay_start) / max(1, decay_steps - 1)
+                    lr = 1e-6 + 0.5 * 2.9e-5 * (1 + math.cos(math.pi * fraction))
+                    optimizer.param_groups[0]["lr"] = lr
+                    writer.add_scalar("train/lr", lr, step + 1)
                 optimizer.step()
+                if ema is not None:
+                    with torch.no_grad():
+                        torch._foreach_lerp_(list(ema.parameters()), list(model.parameters()), 0.001)
                 seen += len(hazy)
                 loss_sum += total * len(hazy)
                 step += 1
@@ -179,8 +204,16 @@ def main():
             if seen < 3840:
                 break
             val = evaluate(model, images, SCENES["validation"], args.microbatch, "validation")
-            test = evaluate(model, images, SCENES["test"], args.microbatch, "test")
-            record = dict(epoch=epoch, loss=loss_sum / seen, validation=val, test=test)
+            selected = model
+            comparison = {}
+            if ema is not None:
+                smooth = evaluate(ema, images, SCENES["validation"], args.microbatch, "ema")
+                comparison = {"raw": val, "ema": smooth, "selected": "raw"}
+                if smooth["psnr"] > val["psnr"]:
+                    selected, val = ema, smooth
+                    comparison["selected"] = "ema"
+            test = evaluate(selected, images, SCENES["test"], args.microbatch, "test")
+            record = dict(epoch=epoch, loss=loss_sum / seen, validation=val, test=test, **comparison)
             history.append(record)
             for name, values in (("validation", val), ("test", test)):
                 for metric in ("psnr", "ssim"):
@@ -194,7 +227,7 @@ def main():
                 shutil.copyfile(latest, args.output / "best.tmp")
                 os.replace(args.output / "best.tmp", args.output / "best.pt")
             weights_path = args.output / f"epoch-{record['epoch']:03d}.pt"
-            torch.save(model.state_dict(), weights_path.with_suffix(".tmp"))
+            torch.save(selected.state_dict(), weights_path.with_suffix(".tmp"))
             os.replace(weights_path.with_suffix(".tmp"), weights_path)
     finally:
         if step:
